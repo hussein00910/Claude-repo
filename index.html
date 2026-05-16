@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — الكتاب التفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&family=Tajawal:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #090d12;
+  --surface:  #0d1117;
+  --card:     #161b22;
+  --border:   #21262d;
+  --green:    #3fb950;
+  --green-dim:#238636;
+  --blue:     #58a6ff;
+  --purple:   #bc8cff;
+  --orange:   #ffa657;
+  --red:      #ff7b72;
+  --yellow:   #e3b341;
+  --text:     #e6edf3;
+  --muted:    #7d8590;
+  --light:    #cdd9e5;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  direction: rtl;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--green-dim); border-radius: 3px; }
+
+/* ─── Sidebar ─── */
+#sidebar {
+  position: fixed;
+  right: 0; top: 0;
+  width: 270px;
+  height: 100vh;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+#sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+#sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+#sidebar-logo .logo-icon {
+  width: 32px; height: 32px;
+  background: var(--green-dim);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px; font-weight: 700;
+  color: var(--bg);
+}
+
+#sidebar-logo .logo-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px; font-weight: 600;
+  color: var(--text);
+}
+
+.sidebar-subtitle {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+#toc {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.toc-section {
+  margin-bottom: 2px;
+}
+
+.toc-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: right;
+  color: var(--muted);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.toc-link:hover {
+  background: rgba(63,185,80,0.06);
+  color: var(--text);
+}
+
+.toc-link.active {
+  color: var(--green);
+  background: rgba(63,185,80,0.08);
+}
+
+.toc-link.active::before {
+  content: '';
+  position: absolute;
+  right: 0; top: 0;
+  width: 3px; height: 100%;
+  background: var(--green);
+  border-radius: 2px 0 0 2px;
+}
+
+.toc-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--green-dim);
+  min-width: 22px;
+  text-align: center;
+  background: rgba(35,134,54,0.15);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.sidebar-progress {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.progress-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-dim), var(--green));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+/* ─── Main Content ─── */
+#main {
+  margin-right: 270px;
+  min-height: 100vh;
+}
+
+/* ─── Hero ─── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 60px 80px;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(63,185,80,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(88,166,255,0.05) 0%, transparent 60%);
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(33,38,45,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(33,38,45,0.4) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(63,185,80,0.1);
+  border: 1px solid rgba(63,185,80,0.3);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--green);
+  margin-bottom: 32px;
+  position: relative;
+  animation: fadeDown 0.8s ease both;
+}
+
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.hero-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  position: relative;
+  animation: fadeUp 0.8s 0.2s ease both;
+  margin-bottom: 16px;
+}
+
+.hero-title .t-white { color: var(--text); }
+.hero-title .t-green { color: var(--green); }
+
+.hero-subtitle {
+  font-size: 18px;
+  color: var(--muted);
+  text-align: center;
+  max-width: 600px;
+  line-height: 1.7;
+  animation: fadeUp 0.8s 0.35s ease both;
+  margin-bottom: 48px;
+  font-weight: 300;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  animation: fadeUp 0.8s 0.5s ease both;
+  margin-bottom: 48px;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--green);
+  display: block;
+}
+
+.hero-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 16px;
+  animation: fadeUp 0.8s 0.6s ease both;
+}
+
+.btn-primary {
+  padding: 14px 32px;
+  background: var(--green-dim);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.btn-primary:hover {
+  background: var(--green);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(63,185,80,0.25);
+}
+
+.btn-secondary {
+  padding: 14px 32px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--muted);
+  background: rgba(255,255,255,0.03);
+}
+
+/* ─── Chapters ─── */
+.chapter {
+  padding: 80px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.chapter:nth-child(even) {
+  background: rgba(13,17,23,0.5);
+}
+
+.chapter-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+.chapter-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  background: rgba(35,134,54,0.15);
+  border: 1px solid rgba(35,134,54,0.3);
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  margin-top: 6px;
+}
+
+.chapter-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(24px, 3.5vw, 38px);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.chapter-desc {
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ─── Terminal Block ─── */
+.terminal {
+  background: #010409;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 24px 0;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.terminal-bar {
+  background: var(--card);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-dots {
+  display: flex; gap: 6px;
+}
+
+.terminal-dots span {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+}
+
+.terminal-dots span:nth-child(1) { background: #ff5f57; }
+.terminal-dots span:nth-child(2) { background: #febc2e; }
+.terminal-dots span:nth-child(3) { background: #28c840; }
+
+.terminal-title {
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1;
+  text-align: center;
+}
+
+.terminal-body {
+  padding: 24px;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.terminal-line { display: flex; gap: 10px; margin-bottom: 4px; }
+.t-prompt { color: var(--green); user-select: none; }
+.t-cmd { color: var(--text); }
+.t-comment { color: var(--muted); font-style: italic; }
+.t-output { color: #8b949e; padding-right: 20px; }
+.t-success { color: var(--green); }
+.t-error { color: var(--red); }
+.t-warn { color: var(--yellow); }
+.t-blue { color: var(--blue); }
+.t-purple { color: var(--purple); }
+
+/* ─── Concept Cards ─── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  transition: all 0.2s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 100%; height: 2px;
+  background: var(--card-accent, var(--green));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s;
+}
+
+.card:hover::before { transform: scaleX(1); }
+
+.card:hover {
+  border-color: rgba(63,185,80,0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+}
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.card-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ─── Info Boxes ─── */
+.info-box {
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin: 20px 0;
+  border-right: 3px solid;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.info-box.tip    { background: rgba(63,185,80,0.06);  border-color: var(--green); }
+.info-box.warn   { background: rgba(227,179,65,0.06); border-color: var(--yellow); }
+.info-box.danger { background: rgba(255,123,114,0.06);border-color: var(--red); }
+.info-box.info   { background: rgba(88,166,255,0.06); border-color: var(--blue); }
+
+.info-icon { font-size: 20px; margin-top: 2px; }
+.info-content { flex: 1; }
+.info-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.info-box.tip .info-title    { color: var(--green); }
+.info-box.warn .info-title   { color: var(--yellow); }
+.info-box.danger .info-title { color: var(--red); }
+.info-box.info .info-title   { color: var(--blue); }
+
+.info-text { font-size: 13.5px; color: var(--light); line-height: 1.65; }
+
+/* ─── Comparison Table ─── */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 13.5px;
+}
+
+.compare-table th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 12px 16px;
+  background: var(--card);
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.compare-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(33,38,45,0.5);
+  color: var(--light);
+  vertical-align: top;
+}
+
+.compare-table tr:hover td {
+  background: rgba(63,185,80,0.03);
+}
+
+.compare-table .good { color: var(--green); font-weight: 600; }
+.compare-table .bad  { color: var(--red); }
+
+/* ─── Step Flow ─── */
+.step-flow {
+  display: flex;
+  gap: 0;
+  margin: 32px 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+  min-width: 140px;
+}
+
+.step-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  flex: 1;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.step-box:hover {
+  border-color: rgba(63,185,80,0.4);
+  background: rgba(63,185,80,0.05);
+}
+
+.step-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--green);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.step-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.step-sublabel {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.step-arrow {
+  color: var(--border);
+  font-size: 20px;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+/* ─── Interactive Quiz ─── */
+.quiz-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin: 24px 0;
+}
+
+.quiz-question {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-option {
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--light);
+  transition: all 0.2s;
+  text-align: right;
+  font-family: 'Tajawal', sans-serif;
+}
+
+.quiz-option:hover:not(.disabled) {
+  border-color: var(--blue);
+  background: rgba(88,166,255,0.05);
+}
+
+.quiz-option.correct {
+  border-color: var(--green);
+  background: rgba(63,185,80,0.1);
+  color: var(--green);
+}
+
+.quiz-option.wrong {
+  border-color: var(--red);
+  background: rgba(255,123,114,0.08);
+  color: var(--red);
+}
+
+.quiz-option.disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  display: none;
+}
+
+.quiz-feedback.show { display: block; }
+.quiz-feedback.success {
+  background: rgba(63,185,80,0.08);
+  border: 1px solid rgba(63,185,80,0.2);
+  color: var(--green);
+}
+.quiz-feedback.error {
+  background: rgba(255,123,114,0.08);
+  border: 1px solid rgba(255,123,114,0.2);
+  color: var(--red);
+}
+
+.quiz-reset {
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  transition: all 0.2s;
+  display: none;
+}
+
+.quiz-reset.show { display: inline-block; }
+.quiz-reset:hover { border-color: var(--muted); color: var(--text); }
+
+/* ─── Code Snippet ─── */
+.code-block {
+  background: #010409;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 16px 0;
+  position: relative;
+  overflow-x: auto;
+}
+
+.code-block .copy-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover { color: var(--text); border-color: var(--muted); }
+.copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+/* ─── Breadcrumb ─── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 48px;
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--muted);
+}
+
+.breadcrumb span { color: var(--text); }
+
+/* ─── Section Divider ─── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 48px 0 32px;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.section-divider-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ─── Pill Tags ─── */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.tag {
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+}
+
+.tag-green  { background: rgba(63,185,80,0.12);  color: var(--green);  border: 1px solid rgba(63,185,80,0.25); }
+.tag-blue   { background: rgba(88,166,255,0.12); color: var(--blue);   border: 1px solid rgba(88,166,255,0.25); }
+.tag-purple { background: rgba(188,140,255,0.12);color: var(--purple); border: 1px solid rgba(188,140,255,0.25); }
+.tag-orange { background: rgba(255,166,87,0.12); color: var(--orange); border: 1px solid rgba(255,166,87,0.25); }
+
+/* ─── Collapsible ─── */
+.collapsible {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  transition: background 0.2s;
+}
+
+.collapsible-header:hover { background: rgba(255,255,255,0.02); }
+
+.collapsible-arrow {
+  transition: transform 0.3s;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.collapsible.open .collapsible-arrow { transform: rotate(180deg); }
+
+.collapsible-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+  padding: 0 20px;
+}
+
+.collapsible.open .collapsible-body {
+  max-height: 800px;
+  padding: 0 20px 20px;
+}
+
+.collapsible-body p {
+  font-size: 13.5px;
+  color: var(--light);
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+/* ─── Use Case Cards ─── */
+.usecase-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  margin: 16px 0;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.usecase-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, var(--uc-color, rgba(63,185,80,0.1)) 0%, transparent 70%);
+}
+
+.usecase-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.usecase-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 48px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.04);
+  position: absolute;
+  top: 10px; left: 20px;
+  line-height: 1;
+}
+
+.usecase-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.usecase-emoji { font-size: 20px; }
+.usecase-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+/* ─── Chapter Nav ─── */
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 80px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.chapter-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Tajawal', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.chapter-nav-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.chapter-nav-info {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ─── MCP Diagram ─── */
+.mcp-diagram {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  margin: 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.mcp-center {
+  background: rgba(63,185,80,0.1);
+  border: 2px solid var(--green-dim);
+  border-radius: 10px;
+  padding: 16px 32px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  text-align: center;
+}
+
+.mcp-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mcp-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--light);
+  text-align: center;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.mcp-node:hover {
+  border-color: rgba(88,166,255,0.5);
+  color: var(--blue);
+  background: rgba(88,166,255,0.05);
+}
+
+.mcp-arrow-down {
+  font-size: 18px;
+  color: var(--border);
+}
+
+/* ─── Permission Matrix ─── */
+.perm-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.perm-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  transition: all 0.2s;
+}
+
+.perm-row:hover { border-color: rgba(255,255,255,0.1); }
+
+.perm-level {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 6px;
+  min-width: 100px;
+  text-align: center;
+}
+
+.perm-level.ask    { background: rgba(227,179,65,0.15);  color: var(--yellow); border: 1px solid rgba(227,179,65,0.3); }
+.perm-level.auto   { background: rgba(63,185,80,0.12);   color: var(--green);  border: 1px solid rgba(63,185,80,0.3); }
+.perm-level.never  { background: rgba(255,123,114,0.12); color: var(--red);    border: 1px solid rgba(255,123,114,0.3); }
+
+.perm-desc { font-size: 13.5px; color: var(--light); flex: 1; }
+.perm-examples { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+/* ─── Footer ─── */
+#footer {
+  padding: 48px 80px;
+  text-align: center;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.footer-logo {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+
+.footer-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+/* ─── Animations ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ─── Mobile ─── */
+#menu-toggle {
+  display: none;
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 200;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 44px; height: 44px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  #sidebar {
+    transform: translateX(100%);
+  }
+  #sidebar.open {
+    transform: translateX(0);
+  }
+  #main {
+    margin-right: 0;
+  }
+  .chapter { padding: 48px 24px; }
+  #hero { padding: 80px 24px; }
+  .hero-stats { gap: 24px; }
+  .chapter-nav { padding: 24px; }
+  #footer { padding: 48px 24px; }
+  #menu-toggle { display: flex; }
+  .step-flow { flex-direction: column; }
+  .step-arrow { transform: rotate(90deg); align-self: center; }
+}
+
+/* ─── Inline code ─── */
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  background: rgba(110,118,129,0.1);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--orange);
+}
+
+p { font-size: 14.5px; color: var(--light); line-height: 1.75; margin-bottom: 14px; }
+h3 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 28px 0 12px;
+}
+
+ul, ol { padding-right: 20px; margin-bottom: 14px; }
+li { font-size: 14px; color: var(--light); line-height: 1.75; }
+li + li { margin-top: 4px; }
+
+strong { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Mobile Toggle -->
+<button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<!-- ─── Sidebar ─── -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div id="sidebar-logo">
+      <div class="logo-icon">CC</div>
+      <div class="logo-text">Claude Code</div>
+    </div>
+    <div class="sidebar-subtitle">// الكتاب التفاعلي</div>
+  </div>
+  <div id="toc">
+    <div class="toc-section">
+      <button class="toc-link active" onclick="scrollTo('hero')">
+        <span class="toc-num">00</span>مقدمة الكتاب
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch1')">
+        <span class="toc-num">01</span>ما هو Claude Code؟
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch2')">
+        <span class="toc-num">02</span>التثبيت والإعداد
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch3')">
+        <span class="toc-num">03</span>القدرات الأساسية
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch4')">
+        <span class="toc-num">04</span>طريقة العمل الذكية
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch5')">
+        <span class="toc-num">05</span>فن كتابة الأوامر
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch6')">
+        <span class="toc-num">06</span>MCP والتكاملات
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch7')">
+        <span class="toc-num">07</span>الأمان والصلاحيات
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch8')">
+        <span class="toc-num">08</span>حالات الاستخدام
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch9')">
+        <span class="toc-num">09</span>اختبر معلوماتك
+      </button>
+    </div>
+    <div class="toc-section">
+      <button class="toc-link" onclick="scrollTo('ch10')">
+        <span class="toc-num">10</span>ما التالي؟
+      </button>
+    </div>
+  </div>
+  <div class="sidebar-progress">
+    <div class="progress-label">// تقدم القراءة</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</nav>
+
+<!-- ─── Main Content ─── -->
+<main id="main">
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-badge"><span class="dot"></span>الإصدار 1.0 — 2025</div>
+  <h1 class="hero-title">
+    <span class="t-white">Claude</span><br>
+    <span class="t-green">Code</span>
+  </h1>
+  <p class="hero-subtitle">
+    الدليل الشامل لإتقان أداة البرمجة الذكية التي تسكن في الطرفية.
+    من الصفر إلى مشاريع حقيقية.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num">10</span>
+      <span class="hero-stat-label">// فصول</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">8</span>
+      <span class="hero-stat-label">// اختبارات</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">∞</span>
+      <span class="hero-stat-label">// إمكانيات</span>
+    </div>
+  </div>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="scrollTo('ch1')">← ابدأ القراءة</button>
+    <button class="btn-secondary" onclick="scrollTo('ch9')">اختبر نفسك</button>
+  </div>
+</section>
+
+<!-- ─── CH 1: What is Claude Code ─── -->
+<section class="chapter" id="ch1">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الأول</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 01</div>
+    <div>
+      <div class="chapter-title">ما هو Claude Code؟</div>
+      <div class="chapter-desc">فهم الأداة وما يجعلها مختلفة جوهرياً عن كل ما سبقها</div>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag tag-green">مقدمة</span>
+    <span class="tag tag-blue">مفاهيم أساسية</span>
+  </div>
+
+  <p>
+    <strong>Claude Code</strong> ليس مجرد إضافة لمحرر النصوص، ولا أداة إكمال تلقائي عادية.
+    إنه <strong>عميل ذكاء اصطناعي يعمل في طرفيتك</strong> — يقرأ ملفاتك، يفهم قاعدة كودك،
+    ينفّذ الأوامر، ويتخذ قرارات متعددة الخطوات لإنجاز المهام من البداية للنهاية.
+  </p>
+
+  <div class="info-box info">
+    <div class="info-icon">💡</div>
+    <div class="info-content">
+      <div class="info-title">الفكرة الجوهرية</div>
+      <div class="info-text">بدلاً من أن تكتب كوداً وتطلب من الذكاء الاصطناعي مراجعته، تصف ما تريد وتتركه يكتب الكود وينفّذه ويتحقق من نتائجه بشكل مستقل.</div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="section-divider-text">المقارنة</span></div>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>الميزة</th>
+        <th>أدوات الإكمال التقليدية</th>
+        <th>Claude Code</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>يقرأ الملفات</td>
+        <td class="bad">محدود جداً</td>
+        <td class="good">✓ كامل قاعدة الكود</td>
+      </tr>
+      <tr>
+        <td>ينفّذ أوامر</td>
+        <td class="bad">لا</td>
+        <td class="good">✓ Shell كامل</td>
+      </tr>
+      <tr>
+        <td>يُكمل المهام</td>
+        <td class="bad">سطر واحد</td>
+        <td class="good">✓ مشاريع كاملة</td>
+      </tr>
+      <tr>
+        <td>يُصحح الأخطاء</td>
+        <td class="bad">يقترح فقط</td>
+        <td class="good">✓ يرى الخطأ ويصلحه</td>
+      </tr>
+      <tr>
+        <td>يتكيف مع نتائج الأوامر</td>
+        <td class="bad">لا</td>
+        <td class="good">✓ حلقة مستمرة</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-divider"><span class="section-divider-text">مزاياه الثلاث الكبرى</span></div>
+
+  <div class="cards-grid">
+    <div class="card" style="--card-accent: var(--blue)">
+      <span class="card-icon">🖥️</span>
+      <div class="card-title">Terminal-first</div>
+      <div class="card-desc">يعمل مباشرة في طرفيتك بجانب أدواتك الموجودة. لا حاجة لتغيير بيئة عملك.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--green)">
+      <span class="card-icon">🔍</span>
+      <div class="card-title">Context-aware</div>
+      <div class="card-desc">يقرأ الملفات، يبحث في الكود، ويفهم هيكل مشروعك بالكامل قبل أي إجراء.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--purple)">
+      <span class="card-icon">🤖</span>
+      <div class="card-title">Autonomous</div>
+      <div class="card-desc">ينفّذ الأوامر ويُعدّل الملفات ويتكرر حتى اكتمال المهمة بدون تدخل مستمر.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 2: Installation ─── -->
+<section class="chapter" id="ch2">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الثاني</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 02</div>
+    <div>
+      <div class="chapter-title">التثبيت والإعداد</div>
+      <div class="chapter-desc">من الصفر إلى أول أمر ذكي في ثلاث خطوات</div>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag tag-orange">عملي</span>
+    <span class="tag tag-green">مبتدئ</span>
+  </div>
+
+  <div class="info-box tip">
+    <div class="info-icon">⚙️</div>
+    <div class="info-content">
+      <div class="info-title">المتطلبات</div>
+      <div class="info-text">Node.js 18 أو أحدث · حساب Anthropic · الاتصال بالإنترنت</div>
+    </div>
+  </div>
+
+  <div class="step-flow">
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num">01</span>
+        <div class="step-label">تثبيت</div>
+        <div class="step-sublabel">npm install -g</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num">02</span>
+        <div class="step-label">المصادقة</div>
+        <div class="step-sublabel">فتح المتصفح</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num">03</span>
+        <div class="step-label">ابدأ الكتابة</div>
+        <div class="step-sublabel">claude في مشروعك</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div class="terminal-title">bash — التثبيت</div>
+    </div>
+    <div class="terminal-body">
+      <div class="terminal-line">
+        <span class="t-prompt">$</span>
+        <span class="t-cmd">npm install -g @anthropic-ai/claude-code</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">added 1 package, and audited 2 packages in 3s</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-success">✓ claude-code installed successfully</span>
+      </div>
+      <br>
+      <div class="terminal-line">
+        <span class="t-prompt">$</span>
+        <span class="t-cmd">claude</span>
+        <span class="t-comment"># أول تشغيل يطلب المصادقة</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-blue">Opening browser for authentication...</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-success">✓ Authenticated successfully</span>
+      </div>
+      <br>
+      <div class="terminal-line">
+        <span class="t-prompt">$</span>
+        <span class="t-cmd">cd my-project && claude</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-purple">Claude Code v1.x — Ready to help with my-project/</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">Type your request or 'help' for commands...</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>خيارات الإعداد المفيدة</h3>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span>🔑 إعداد مفتاح API يدوياً</span>
+      <span class="collapsible-arrow">▼</span>
+    </div>
+    <div class="collapsible-body">
+      <p>إذا كنت تريد استخدام مفتاح API مباشرة بدلاً من تسجيل الدخول:</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        <span class="t-comment"># أضف هذا لملف .bashrc أو .zshrc</span><br>
+        <span style="color: var(--blue)">export</span> <span style="color: var(--orange)">ANTHROPIC_API_KEY</span>=<span style="color: var(--green)">"sk-ant-..."</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span>📁 ملف الإعداد CLAUDE.md</span>
+      <span class="collapsible-arrow">▼</span>
+    </div>
+    <div class="collapsible-body">
+      <p>أنشئ ملف <code>CLAUDE.md</code> في جذر مشروعك لتزويد Claude بسياق دائم عن مشروعك. مثلاً: أسلوب الكتابة المفضل، الأطر المستخدمة، القواعد الخاصة.</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+        <span style="color: var(--blue)"># CLAUDE.md</span><br>
+        <span style="color: var(--text)">هذا مشروع React + TypeScript.</span><br>
+        <span style="color: var(--text)">- استخدم دائماً Tailwind للتصميم</span><br>
+        <span style="color: var(--text)">- الاختبارات بـ Vitest</span><br>
+        <span style="color: var(--text)">- لا تعدّل ملفات src/legacy/</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box warn">
+    <div class="info-icon">⚠️</div>
+    <div class="info-content">
+      <div class="info-title">تنبيه</div>
+      <div class="info-text">لا تضع مفتاح الـ API في ملفات المشروع أو تحتها في Git. استخدم متغيرات البيئة دائماً.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 3: Capabilities ─── -->
+<section class="chapter" id="ch3">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الثالث</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 03</div>
+    <div>
+      <div class="chapter-title">القدرات الأساسية</div>
+      <div class="chapter-desc">ماذا يستطيع Claude Code أن يفعل بالفعل؟</div>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card" style="--card-accent: var(--blue)">
+      <span class="card-icon">✍️</span>
+      <div class="card-title">كتابة الكود</div>
+      <div class="card-desc">يولّد دوال وكلاسات واختبارات وإعدادات من وصف نصي طبيعي.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--green)">
+      <span class="card-icon">🔍</span>
+      <div class="card-title">البحث والاستكشاف</div>
+      <div class="card-desc">يستكشف قاعدة الكود، يجد الأنماط، يفهم الاعتماديات.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--orange)">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">تنفيذ الأوامر</div>
+      <div class="card-desc">يشغّل الـ shell، يُدير العمليات، يُنفّذ scripts.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--purple)">
+      <span class="card-icon">📝</span>
+      <div class="card-title">تعديل الملفات</div>
+      <div class="card-desc">يُجري تعديلات دقيقة على ملفات متعددة في وقت واحد.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--yellow)">
+      <span class="card-icon">🔀</span>
+      <div class="card-title">عمليات Git</div>
+      <div class="card-desc">Commit وBranch وPR — صف ما تريده بالعربية أو الإنجليزية.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--red)">
+      <span class="card-icon">🐛</span>
+      <div class="card-title">التصحيح والتكرار</div>
+      <div class="card-desc">Run → خطأ → تحليل → إصلاح → تكرار، بشكل مستقل.</div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="section-divider-text">أمثلة من الواقع</span></div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div class="terminal-title">أمثلة على الأوامر</div>
+    </div>
+    <div class="terminal-body">
+      <div class="terminal-line">
+        <span class="t-prompt">></span>
+        <span class="t-cmd">اكتب اختبارات unit لدالة calculateDiscount في src/pricing.ts</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-blue">Reading src/pricing.ts...</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-success">✓ Created src/pricing.test.ts with 12 test cases</span>
+      </div>
+      <br>
+      <div class="terminal-line">
+        <span class="t-prompt">></span>
+        <span class="t-cmd">ابحث عن كل الأماكن التي تستخدم fetch() بدون error handling</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-warn">Found 8 instances across 5 files:</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">  - src/api/users.ts:23, 45</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">  - src/api/products.ts:12</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">  - ... and 5 more</span>
+      </div>
+      <br>
+      <div class="terminal-line">
+        <span class="t-prompt">></span>
+        <span class="t-cmd">commit كل التغييرات برسالة مناسبة وأضف tag للإصدار 2.0</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-success">✓ Committed: "feat: add error handling to all fetch calls"</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-success">✓ Tagged: v2.0.0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 4: Agentic Workflow ─── -->
+<section class="chapter" id="ch4">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الرابع</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 04</div>
+    <div>
+      <div class="chapter-title">طريقة العمل الذكية</div>
+      <div class="chapter-desc">كيف يُفكر Claude Code ويتصرف في حلقة مستمرة</div>
+    </div>
+  </div>
+
+  <p>
+    الفرق الجوهري بين Claude Code وأي أداة أخرى هو أنه <strong>لا يعطيك إجابة واحدة ويتوقف</strong>.
+    إنه يعمل في حلقة تكرارية: يُخطّط، يُنفّذ، يراقب النتائج، يتكيف، ثم يستمر.
+  </p>
+
+  <div class="step-flow">
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num" style="color: var(--blue)">1</span>
+        <div class="step-label">فهم المهمة</div>
+        <div class="step-sublabel">تحليل الطلب</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num" style="color: var(--purple)">2</span>
+        <div class="step-label">استكشاف</div>
+        <div class="step-sublabel">قراءة الكود</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num" style="color: var(--green)">3</span>
+        <div class="step-label">تخطيط</div>
+        <div class="step-sublabel">وضع خطة</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num" style="color: var(--yellow)">4</span>
+        <div class="step-label">تنفيذ</div>
+        <div class="step-sublabel">كتابة وتشغيل</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box">
+        <span class="step-num" style="color: var(--orange)">5</span>
+        <div class="step-label">التحقق</div>
+        <div class="step-sublabel">مراجعة النتيجة</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box info">
+    <div class="info-icon">🔄</div>
+    <div class="info-content">
+      <div class="info-title">الحلقة المستمرة</div>
+      <div class="info-text">بعد الخطوة 5، يعود Claude Code إلى الخطوة 1 إذا لزم الأمر. يُكرر حتى تكتمل المهمة أو يطلب توضيحاً منك.</div>
+    </div>
+  </div>
+
+  <h3>ما الذي يُشاهده Claude Code في كل خطوة؟</h3>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span>👁️ مراقبة نتائج الأوامر</span>
+      <span class="collapsible-arrow">▼</span>
+    </div>
+    <div class="collapsible-body">
+      <p>عندما ينفّذ Claude Code أمراً، يقرأ الـ stdout والـ stderr الكاملين ويستخدمهما لاتخاذ القرار التالي. إذا فشل الاختبار — يرى رسالة الخطأ ويُصلحها مباشرة.</p>
+    </div>
+  </div>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span>📁 الوصول للملفات في الوقت الحقيقي</span>
+      <span class="collapsible-arrow">▼</span>
+    </div>
+    <div class="collapsible-body">
+      <p>لا يقرأ Claude Code الملفات مرة واحدة عند البداية. يعود لقراءة الملفات عند الحاجة خلال تنفيذ المهمة — هذا ما يجعله دقيقاً حتى في المشاريع الكبيرة.</p>
+    </div>
+  </div>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span>🤔 طلب التوضيح</span>
+      <span class="collapsible-arrow">▼</span>
+    </div>
+    <div class="collapsible-body">
+      <p>عندما تكون المهمة غامضة أو لها عدة تفسيرات، يسألك Claude Code قبل المتابعة. هذا يمنع إضاعة الوقت في الاتجاه الخطأ.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 5: Prompting ─── -->
+<section class="chapter" id="ch5">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الخامس</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 05</div>
+    <div>
+      <div class="chapter-title">فن كتابة الأوامر</div>
+      <div class="chapter-desc">كيف تحصل على أفضل نتائج بأوامر أفضل</div>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag tag-purple">متقدم</span>
+    <span class="tag tag-green">نصائح عملية</span>
+  </div>
+
+  <p>الفرق بين نتيجة جيدة ونتيجة ممتازة غالباً في طريقة صياغة الأمر. هذه المبادئ ستغير طريقة تعاملك مع Claude Code.</p>
+
+  <div class="section-divider"><span class="section-divider-text">المبدأ الأول: الوضوح</span></div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div class="terminal-title">مقارنة الأوامر</div>
+    </div>
+    <div class="terminal-body">
+      <div class="terminal-line"><span class="t-error">✗ غامض:</span></div>
+      <div class="terminal-line">
+        <span class="t-prompt">></span>
+        <span class="t-cmd">صلح الكود</span>
+      </div>
+      <br>
+      <div class="terminal-line"><span class="t-success">✓ واضح:</span></div>
+      <div class="terminal-line">
+        <span class="t-prompt">></span>
+        <span class="t-cmd">في src/auth/login.ts الدالة validateToken تُعيد دائماً true.</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">  أصلح المنطق لتحقق من انتهاء صلاحية JWT فعلياً.</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-output">  أضف اختباراً لحالة التوكن المنتهية صلاحيته.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="section-divider-text">المبدأ الثاني: السياق</span></div>
+
+  <div class="cards-grid">
+    <div class="card" style="--card-accent: var(--green)">
+      <span class="card-icon">📍</span>
+      <div class="card-title">أين؟</div>
+      <div class="card-desc">حدد المسار: <code>في src/api/</code> أو <code>في ملف الـ config</code></div>
+    </div>
+    <div class="card" style="--card-accent: var(--blue)">
+      <span class="card-icon">🔧</span>
+      <div class="card-title">بأي أداة؟</div>
+      <div class="card-desc">أذكر الإطار: <code>باستخدام Zod للـ validation</code></div>
+    </div>
+    <div class="card" style="--card-accent: var(--orange)">
+      <span class="card-icon">🚫</span>
+      <div class="card-title">ما الذي لا تريده؟</div>
+      <div class="card-desc">أوضح القيود: <code>لا تعدّل ملفات legacy/</code></div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="section-divider-text">المبدأ الثالث: التجزئة</span></div>
+
+  <div class="info-box tip">
+    <div class="info-icon">✂️</div>
+    <div class="info-content">
+      <div class="info-title">قسّم المهام الكبيرة</div>
+      <div class="info-text">
+        بدلاً من: "أضف نظام مصادقة كامل"<br><br>
+        افعل:<br>
+        1. "أضف نموذج User مع الحقول الأساسية"<br>
+        2. "أضف endpoint لتسجيل مستخدم جديد"<br>
+        3. "أضف JWT middleware للحماية"<br>
+        4. "اكتب اختبارات لكل endpoint"
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="section-divider-text">ما يجب تجنبه</span></div>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>الأمر السيئ</th><th>لماذا سيء؟</th><th>البديل الأفضل</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>"صلح كودي"</td>
+        <td class="bad">غامض جداً، لا يعرف أي كود</td>
+        <td>حدد الملف والمشكلة والنتيجة المتوقعة</td>
+      </tr>
+      <tr>
+        <td>"افعل كل شيء"</td>
+        <td class="bad">لا حدود للمهمة</td>
+        <td>قسّم إلى خطوات منطقية</td>
+      </tr>
+      <tr>
+        <td>"سريع"</td>
+        <td class="bad">لا يعني شيئاً</td>
+        <td>أذكر القيود المحددة كالأداء أو حجم الكود</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ─── CH 6: MCP ─── -->
+<section class="chapter" id="ch6">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل السادس</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 06</div>
+    <div>
+      <div class="chapter-title">MCP والتكاملات</div>
+      <div class="chapter-desc">Model Context Protocol — توسيع قدرات Claude Code</div>
+    </div>
+  </div>
+
+  <p>
+    <strong>MCP (Model Context Protocol)</strong> هو بروتوكول يسمح لـ Claude Code بالاتصال
+    بخدمات وأدوات خارجية. أضف أي MCP server إلى إعداداتك ويصبح Claude Code قادراً على
+    التفاعل معه مباشرة.
+  </p>
+
+  <div class="mcp-diagram">
+    <div class="mcp-center">Claude Code</div>
+    <div class="mcp-arrow-down">↕</div>
+    <div class="mcp-row">
+      <div class="mcp-node">🐙 GitHub</div>
+      <div class="mcp-node">🗄️ PostgreSQL</div>
+      <div class="mcp-node">📋 Jira / Linear</div>
+      <div class="mcp-node">💬 Slack</div>
+      <div class="mcp-node">🌐 Browser</div>
+      <div class="mcp-node">☁️ AWS / GCP</div>
+      <div class="mcp-node">🔗 أي API مخصص</div>
+    </div>
+  </div>
+
+  <h3>كيف تُضيف MCP Server؟</h3>
+
+  <div class="code-block">
+    <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+    <span class="t-comment"># في ملف الإعداد ~/.claude.json</span><br>
+    {<br>
+    &nbsp;&nbsp;<span style="color: var(--blue)">"mcpServers"</span>: {<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--green)">"github"</span>: {<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--blue)">"command"</span>: <span style="color: var(--orange)">"npx"</span>,<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--blue)">"args"</span>: [<span style="color: var(--orange)">"-y"</span>, <span style="color: var(--orange)">"@modelcontextprotocol/server-github"</span>],<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: var(--blue)">"env"</span>: { <span style="color: var(--blue)">"GITHUB_TOKEN"</span>: <span style="color: var(--orange)">"ghp_..."</span> }<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+    &nbsp;&nbsp;}<br>
+    }
+  </div>
+
+  <div class="cards-grid">
+    <div class="card" style="--card-accent: var(--blue)">
+      <span class="card-icon">🐙</span>
+      <div class="card-title">GitHub MCP</div>
+      <div class="card-desc">إنشاء PR وقراءة Issues والتفاعل مع المستودعات مباشرة من المحادثة.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--green)">
+      <span class="card-icon">🗄️</span>
+      <div class="card-title">Database MCP</div>
+      <div class="card-desc">كتابة وتنفيذ SQL queries على قاعدة البيانات الحقيقية في بيئة آمنة.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--purple)">
+      <span class="card-icon">🌐</span>
+      <div class="card-title">Browser MCP</div>
+      <div class="card-desc">التصفح والاختبار الآلي وجمع البيانات عبر Puppeteer أو Playwright.</div>
+    </div>
+  </div>
+
+  <div class="info-box tip">
+    <div class="info-icon">💡</div>
+    <div class="info-content">
+      <div class="info-title">ابنِ MCP مخصصاً</div>
+      <div class="info-text">تستطيع بناء MCP server بسيط بـ Python أو TypeScript لتوصيل Claude Code بأي نظام داخلي في شركتك — ERP، CRM، أو أي API مخصص.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 7: Security ─── -->
+<section class="chapter" id="ch7">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل السابع</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 07</div>
+    <div>
+      <div class="chapter-title">الأمان والصلاحيات</div>
+      <div class="chapter-desc">ابقَ أنت في القيادة</div>
+    </div>
+  </div>
+
+  <div class="info-box danger">
+    <div class="info-icon">🛡️</div>
+    <div class="info-content">
+      <div class="info-title">ملاحظة مهمة</div>
+      <div class="info-text">Claude Code لا يُنفّذ أي إجراء مدمّر بدون موافقتك. ولكن الفهم الجيد لنظام الصلاحيات يجعل تجربتك أكثر أماناً وكفاءة.</div>
+    </div>
+  </div>
+
+  <h3>نموذج الصلاحيات الثلاثي</h3>
+
+  <div class="perm-matrix">
+    <div class="perm-row">
+      <div class="perm-level auto">تلقائي</div>
+      <div>
+        <div class="perm-desc">العمليات التي لا تُعدّل البيانات</div>
+        <div class="perm-examples">قراءة الملفات · البحث في الكود · رؤية هيكل المشروع</div>
+      </div>
+    </div>
+    <div class="perm-row">
+      <div class="perm-level ask">يسأل أولاً</div>
+      <div>
+        <div class="perm-desc">العمليات التي تُعدّل البيئة</div>
+        <div class="perm-examples">كتابة الملفات · تنفيذ الأوامر · الاتصال بالشبكة</div>
+      </div>
+    </div>
+    <div class="perm-row">
+      <div class="perm-level never">ممنوع</div>
+      <div>
+        <div class="perm-desc">ما تضعه أنت في القائمة السوداء</div>
+        <div class="perm-examples">مسارات حساسة · بيئة الإنتاج · أي عملية تحددها</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>نصائح الأمان العملية</h3>
+
+  <div class="cards-grid">
+    <div class="card" style="--card-accent: var(--green)">
+      <span class="card-icon">🌿</span>
+      <div class="card-title">استخدم Git Branches</div>
+      <div class="card-desc">اعمل دائماً في branch منفصل. إذا أخطأ Claude، <code>git reset</code> تُعيدك لنقطة البداية.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--yellow)">
+      <span class="card-icon">📋</span>
+      <div class="card-title">راجع الخطة أولاً</div>
+      <div class="card-desc">للمهام المعقدة، اطلب "اشرح لي ما ستفعله قبل التنفيذ" ووافق على الخطة.</div>
+    </div>
+    <div class="card" style="--card-accent: var(--red)">
+      <span class="card-icon">🚫</span>
+      <div class="card-title">--allowedTools</div>
+      <div class="card-desc">استخدم هذا الخيار لتقييد الأدوات المتاحة لـ Claude في مهمة محددة.</div>
+    </div>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div class="terminal-title">تقييد الأدوات</div>
+    </div>
+    <div class="terminal-body">
+      <div class="terminal-line">
+        <span class="t-comment"># السماح بالقراءة فقط، بدون كتابة أو تنفيذ</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-prompt">$</span>
+        <span class="t-cmd">claude --allowedTools read_file,search</span>
+      </div>
+      <br>
+      <div class="terminal-line">
+        <span class="t-comment"># منع تعديل مسارات بعينها</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-prompt">$</span>
+        <span class="t-cmd">claude --ignorePatterns "src/legacy/**,*.env"</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 8: Use Cases ─── -->
+<section class="chapter" id="ch8">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الثامن</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 08</div>
+    <div>
+      <div class="chapter-title">حالات الاستخدام الحقيقية</div>
+      <div class="chapter-desc">ما يبنيه المطورون فعلاً مع Claude Code</div>
+    </div>
+  </div>
+
+  <div class="usecase-card" style="--uc-color: rgba(88,166,255,0.15)">
+    <div class="usecase-num">01</div>
+    <div class="usecase-title"><span class="usecase-emoji">🔄</span>ترحيل الكود القديم</div>
+    <div class="usecase-desc">
+      انقل آلاف الملفات من Python 2 → 3، أو jQuery → React، أو أي ترقية للإطار.
+      Claude Code يقرأ الأنماط القديمة، يفهم الفروقات، ويُحوّل الكود مع الحفاظ على المنطق.
+    </div>
+  </div>
+
+  <div class="usecase-card" style="--uc-color: rgba(63,185,80,0.15)">
+    <div class="usecase-num">02</div>
+    <div class="usecase-title"><span class="usecase-emoji">🧪</span>توليد الاختبارات الشاملة</div>
+    <div class="usecase-desc">
+      يحلّل الدوال الموجودة ويكتب اختبارات unit وintegration شاملة تلقائياً،
+      مع تغطية حالات الحافة والأخطاء التي قد تنساها.
+    </div>
+  </div>
+
+  <div class="usecase-card" style="--uc-color: rgba(188,140,255,0.15)">
+    <div class="usecase-num">03</div>
+    <div class="usecase-title"><span class="usecase-emoji">🔍</span>التحقيق في الأخطاء</div>
+    <div class="usecase-desc">
+      الصق رسالة خطأ وشاهد Claude Code يتتبع المشكلة خلال قاعدة كودك،
+      يجد السبب الجذري ويقترح الإصلاح مع شرح واضح.
+    </div>
+  </div>
+
+  <div class="usecase-card" style="--uc-color: rgba(227,179,65,0.15)">
+    <div class="usecase-num">04</div>
+    <div class="usecase-title"><span class="usecase-emoji">📚</span>كتابة التوثيق</div>
+    <div class="usecase-desc">
+      يقرأ الدوال ويولّد docstrings دقيقة، أقسام README، وتوثيق API كامل
+      بأسلوب يتناسب مع قاعدة كودك.
+    </div>
+  </div>
+
+  <div class="usecase-card" style="--uc-color: rgba(255,166,87,0.15)">
+    <div class="usecase-num">05</div>
+    <div class="usecase-title"><span class="usecase-emoji">♻️</span>إعادة الهيكلة</div>
+    <div class="usecase-desc">
+      استخراج المكوّنات، تقليل التكرار، تطبيق أنماط التصميم عبر المشروع كاملاً
+      مع الحفاظ على اجتياز الاختبارات.
+    </div>
+  </div>
+
+  <div class="usecase-card" style="--uc-color: rgba(255,123,114,0.15)">
+    <div class="usecase-num">06</div>
+    <div class="usecase-title"><span class="usecase-emoji">🚀</span>DevOps والبنية التحتية</div>
+    <div class="usecase-desc">
+      كتابة Dockerfiles وGitHub Actions وshell scripts وInfrastructure-as-Code
+      بوصف بسيط لما تريد تحقيقه.
+    </div>
+  </div>
+</section>
+
+<!-- ─── CH 9: Quiz ─── -->
+<section class="chapter" id="ch9">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل التاسع</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 09</div>
+    <div>
+      <div class="chapter-title">اختبر معلوماتك</div>
+      <div class="chapter-desc">ثلاثة أسئلة لاختبار ما تعلمته</div>
+    </div>
+  </div>
+
+  <!-- Quiz 1 -->
+  <div class="quiz-box" id="quiz1">
+    <div class="quiz-question">السؤال الأول: ما الفرق الجوهري بين Claude Code وأدوات الإكمال التقليدية؟</div>
+    <div class="quiz-options">
+      <div class="quiz-option" onclick="answer(this,'q1','wrong')">Claude Code يعمل فقط داخل VS Code</div>
+      <div class="quiz-option" onclick="answer(this,'q1','correct')">Claude Code ينفّذ أوامر ويعمل في حلقة تكرارية حتى اكتمال المهمة</div>
+      <div class="quiz-option" onclick="answer(this,'q1','wrong')">Claude Code أسرع في الإكمال التلقائي</div>
+      <div class="quiz-option" onclick="answer(this,'q1','wrong')">لا يوجد فرق حقيقي، فقط التسمية مختلفة</div>
+    </div>
+    <div class="quiz-feedback success" id="q1-success">✓ ممتاز! هذا بالضبط ما يجعل Claude Code مختلفاً — إنه عميل agentic يُنجز المهام كاملة وليس مجرد مقترح للكود.</div>
+    <div class="quiz-feedback error" id="q1-error">✗ ليس هذا الجواب الصحيح. الفرق الجوهري هو قدرة Claude Code على تنفيذ الأوامر والعمل في حلقة مستمرة حتى انتهاء المهمة.</div>
+    <button class="quiz-reset" id="q1-reset" onclick="resetQuiz('q1')">إعادة المحاولة</button>
+  </div>
+
+  <!-- Quiz 2 -->
+  <div class="quiz-box" id="quiz2">
+    <div class="quiz-question">السؤال الثاني: أي من هذه الأوامر أفضل لـ Claude Code؟</div>
+    <div class="quiz-options">
+      <div class="quiz-option" onclick="answer(this,'q2','wrong')">"صلح الكود"</div>
+      <div class="quiz-option" onclick="answer(this,'q2','wrong')">"حسّن الأداء"</div>
+      <div class="quiz-option" onclick="answer(this,'q2','correct')">"في src/utils/date.ts، الدالة formatDate لا تتعامل مع التواريخ قبل 1970. أضف معالجة لهذه الحالة وأضف اختباراً لها"</div>
+      <div class="quiz-option" onclick="answer(this,'q2','wrong')">"اعمل كل شيء بشكل أسرع"</div>
+    </div>
+    <div class="quiz-feedback success" id="q2-success">✓ صحيح! الأمر الجيد يحدد المسار والمشكلة والحل المطلوب والنتيجة المتوقعة.</div>
+    <div class="quiz-feedback error" id="q2-error">✗ الأوامر الغامضة تعطي نتائج غامضة. الأمر الجيد يكون محدداً في الموقع والمشكلة والنتيجة المطلوبة.</div>
+    <button class="quiz-reset" id="q2-reset" onclick="resetQuiz('q2')">إعادة المحاولة</button>
+  </div>
+
+  <!-- Quiz 3 -->
+  <div class="quiz-box" id="quiz3">
+    <div class="quiz-question">السؤال الثالث: ما هو MCP في سياق Claude Code؟</div>
+    <div class="quiz-options">
+      <div class="quiz-option" onclick="answer(this,'q3','wrong')">نموذج لغوي مختلف من Anthropic</div>
+      <div class="quiz-option" onclick="answer(this,'q3','wrong')">طريقة لتحسين الذاكرة في Claude</div>
+      <div class="quiz-option" onclick="answer(this,'q3','correct')">بروتوكول يسمح لـ Claude Code بالاتصال بأدوات وخدمات خارجية كـ GitHub وقواعد البيانات</div>
+      <div class="quiz-option" onclick="answer(this,'q3','wrong')">ميزة لتسريع تنفيذ الأوامر</div>
+    </div>
+    <div class="quiz-feedback success" id="q3-success">✓ ممتاز! MCP هو ما يحوّل Claude Code من أداة كود إلى نظام متكامل يتفاعل مع بيئتك بالكامل.</div>
+    <div class="quiz-feedback error" id="q3-error">✗ MCP (Model Context Protocol) هو بروتوكول التكامل مع الخدمات الخارجية — ما يجعل Claude Code يتحدث مع GitHub وقواعد البيانات وغيرها.</div>
+    <button class="quiz-reset" id="q3-reset" onclick="resetQuiz('q3')">إعادة المحاولة</button>
+  </div>
+</section>
+
+<!-- ─── CH 10: Next Steps ─── -->
+<section class="chapter" id="ch10">
+  <div class="breadcrumb">الكتاب <span>/</span> <span>الفصل الأخير</span></div>
+  <div class="chapter-header">
+    <div class="chapter-num">MODULE 10</div>
+    <div>
+      <div class="chapter-title">ما التالي؟</div>
+      <div class="chapter-desc">أنت جاهز — ابدأ بمهمة حقيقية اليوم</div>
+    </div>
+  </div>
+
+  <p>
+    الطريقة الوحيدة لإتقان Claude Code هي استخدامه في مشاريع حقيقية.
+    لا توجد دورة أو كتاب يستطيع أن يحل محل التجربة العملية.
+    ابدأ بمهمة صغيرة ودعه يُفاجئك.
+  </p>
+
+  <div class="section-divider"><span class="section-divider-text">الخطوات العملية الثلاث</span></div>
+
+  <div class="step-flow">
+    <div class="step-item">
+      <div class="step-box" style="border-color: rgba(63,185,80,0.4);">
+        <span class="step-num">1</span>
+        <div class="step-label">ثبّت الأداة</div>
+        <div class="step-sublabel">npm install -g</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box" style="border-color: rgba(88,166,255,0.4);">
+        <span class="step-num" style="color:var(--blue)">2</span>
+        <div class="step-label">اختر مهمة حقيقية</div>
+        <div class="step-sublabel">خطأ أو ميزة صغيرة</div>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-item">
+      <div class="step-box" style="border-color: rgba(188,140,255,0.4);">
+        <span class="step-num" style="color:var(--purple)">3</span>
+        <div class="step-label">شارك ما بنيت</div>
+        <div class="step-sublabel">المجتمع ينتظر</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="section-divider-text">روابط مفيدة</span></div>
+
+  <div class="cards-grid">
+    <div class="card" style="--card-accent: var(--blue)">
+      <span class="card-icon">📖</span>
+      <div class="card-title">التوثيق الرسمي</div>
+      <div class="card-desc"><code>docs.anthropic.com/claude-code</code></div>
+    </div>
+    <div class="card" style="--card-accent: var(--green)">
+      <span class="card-icon">🐙</span>
+      <div class="card-title">GitHub</div>
+      <div class="card-desc"><code>github.com/anthropics/claude-code</code></div>
+    </div>
+    <div class="card" style="--card-accent: var(--purple)">
+      <span class="card-icon">💬</span>
+      <div class="card-title">مجتمع Discord</div>
+      <div class="card-desc"><code>discord.gg/anthropic</code></div>
+    </div>
+  </div>
+
+  <div class="info-box tip">
+    <div class="info-icon">🚀</div>
+    <div class="info-content">
+      <div class="info-title">نصيحة أخيرة</div>
+      <div class="info-text">
+        ابدأ بمشاريعك الحقيقية، ليس بمثال تجريبي.
+        العمل على كود تهتم به يجعل التعلم أسرع وأعمق بكثير.
+        لا تخف من الاختبار — Git موجود لحمايتك.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Chapter Nav ─── -->
+<div class="chapter-nav">
+  <button class="chapter-nav-btn" onclick="scrollTo('ch9')">← الفصل السابق</button>
+  <div class="chapter-nav-info">نهاية الكتاب<br><span>شكراً للقراءة</span></div>
+  <button class="chapter-nav-btn" onclick="scrollTo('hero')">العودة للبداية ↑</button>
+</div>
+
+<!-- ─── Footer ─── -->
+<footer id="footer">
+  <div class="footer-logo">&gt; claude-code</div>
+  <div class="footer-text">
+    الكتاب التفاعلي الشامل لـ Claude Code<br>
+    بُني بـ HTML · CSS · JavaScript<br>
+    <span style="color: var(--green)">// جاهز للاستخدام الآن</span>
+  </div>
+</footer>
+
+</main>
+
+<script>
+// ─── Sidebar Toggle ───
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ─── Scroll to section ───
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ─── Active TOC link ───
+const sections = ['hero','ch1','ch2','ch3','ch4','ch5','ch6','ch7','ch8','ch9','ch10'];
+const tocLinks = document.querySelectorAll('.toc-link');
+
+function updateActive() {
+  let current = 'hero';
+  for (const id of sections) {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = id;
+  }
+  tocLinks.forEach((link, i) => {
+    link.classList.toggle('active', sections[i] === current);
+  });
+}
+
+// ─── Progress Bar ───
+function updateProgress() {
+  const total = document.body.scrollHeight - window.innerHeight;
+  const pct = (window.scrollY / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ─── Reveal on scroll ───
+const reveals = document.querySelectorAll('.card, .usecase-card, .quiz-box, .terminal, .info-box, .step-flow, .perm-matrix, .mcp-diagram, .compare-table, .collapsible');
+reveals.forEach(el => el.classList.add('reveal'));
+
+function checkReveals() {
+  const vp = window.innerHeight;
+  reveals.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < vp - 60) el.classList.add('visible');
+  });
+}
+
+window.addEventListener('scroll', () => {
+  updateActive();
+  updateProgress();
+  checkReveals();
+});
+
+checkReveals(); // initial check
+
+// ─── Collapsible ───
+function toggleCollapsible(header) {
+  const parent = header.parentElement;
+  parent.classList.toggle('open');
+}
+
+// ─── Quiz ───
+function answer(optEl, qid, result) {
+  const box = document.getElementById(qid.replace('q','quiz'));
+  const opts = box.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  optEl.classList.add(result === 'correct' ? 'correct' : 'wrong');
+
+  if (result === 'correct') {
+    document.getElementById(qid + '-success').classList.add('show');
+  } else {
+    document.getElementById(qid + '-error').classList.add('show');
+  }
+  document.getElementById(qid + '-reset').classList.add('show');
+}
+
+function resetQuiz(qid) {
+  const box = document.getElementById(qid.replace('q','quiz'));
+  const opts = box.querySelectorAll('.quiz-option');
+  opts.forEach(o => { o.classList.remove('correct','wrong','disabled'); });
+  document.getElementById(qid + '-success').classList.remove('show');
+  document.getElementById(qid + '-error').classList.remove('show');
+  document.getElementById(qid + '-reset').classList.remove('show');
+}
+
+// ─── Copy Code ───
+function copyCode(btn) {
+  const block = btn.parentElement;
+  const text = block.innerText.replace('نسخ', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ تم';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'نسخ';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
